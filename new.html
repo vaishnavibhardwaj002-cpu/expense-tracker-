@@ -1,0 +1,174 @@
+01.20 5:38 PM
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Expense Tracking Agent</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #38bdf8;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 10px;
+    }
+
+    input, select, button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      background: #38bdf8;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    .result {
+      font-size: 18px;
+      margin-top: 10px;
+    }
+
+    ul {
+      list-style: square;
+    }
+  </style>
+</head>
+<body>
+
+  <h1> AI Expense Tracking Agent</h1>
+
+  <div class="container">
+
+    <!-- Income -->
+    <div class="card">
+      <h3>Add Income</h3>
+      <input type="text" id="incomeSource" placeholder="Source">
+      <input type="number" id="incomeAmount" placeholder="Amount">
+      <button onclick="addIncome()">Add Income</button>
+    </div>
+
+    <!-- Expense -->
+    <div class="card">
+      <h3>Add Expense</h3>
+      <select id="expenseCategory">
+        <option>Food</option>
+        <option>Travel</option>
+        <option>Shopping</option>
+        <option>Gym</option>
+        <option>Other</option>
+      </select>
+      <input type="number" id="expenseAmount" placeholder="Amount">
+      <button onclick="addExpense()">Add Expense</button>
+    </div>
+
+    <!-- Report -->
+    <div class="card">
+      <h3> Report</h3>
+      <div class="result" id="report"></div>
+    </div>
+
+    <!-- AI Suggestions -->
+    <div class="card">
+      <h3>🤖 AI Suggestions</h3>
+      <ul id="suggestions"></ul>
+    </div>
+
+  </div>
+
+<script>
+  let incomes = [];
+  let expenses = [];
+  let rules = [];
+
+  function addIncome() {
+    let source = document.getElementById("incomeSource").value;
+    let amount = Number(document.getElementById("incomeAmount").value);
+    if (source && amount) {
+      incomes.push({ source, amount });
+      updateReport();
+    }
+  }
+
+  function addExpense() {
+    let category = document.getElementById("expenseCategory").value;
+    let amount = Number(document.getElementById("expenseAmount").value);
+    if (category && amount) {
+      expenses.push({ category, amount });
+      analyzeExpenses();
+      updateReport();
+    }
+  }
+
+  function totalIncome() {
+    return incomes.reduce((sum, i) => sum + i.amount, 0);
+  }
+
+  function totalExpense() {
+    return expenses.reduce((sum, e) => sum + e.amount, 0);
+  }
+
+  function savings() {
+    return totalIncome() - totalExpense();
+  }
+
+  function analyzeExpenses() {
+    let categoryTotal = {};
+
+    expenses.forEach(e => {
+      categoryTotal[e.category] = (categoryTotal[e.category] || 0) + e.amount;
+    });
+
+    rules = [];
+    for (let cat in categoryTotal) {
+      if (categoryTotal[cat] > 3000) {
+        rules.push(`⚠️ ${cat} expense ₹${categoryTotal[cat]} ho gaya hai. Kam karne ki koshish karo.`);
+      }
+    }
+
+    showSuggestions();
+  }
+
+  function showSuggestions() {
+    let ul = document.getElementById("suggestions");
+    ul.innerHTML = "";
+    rules.forEach(rule => {
+      let li = document.createElement("li");
+      li.innerText = rule;
+      ul.appendChild(li);
+    });
+  }
+
+  function updateReport() {
+    document.getElementById("report").innerHTML = `
+      Total Income: ₹${totalIncome()} <br>
+      Total Expense: ₹${totalExpense()} <br>
+      <b>Savings: ₹${savings()}</b>
+    `;
+  }
+</script>
+
+</body>
+</html>
